@@ -1,0 +1,99 @@
+---
+import { withBase } from '../data/site';
+import ThemeToggle from './ThemeToggle.astro';
+
+const nav = [
+  { href: withBase('/projects'), label: 'projects' },
+  { href: withBase('/writing'), label: 'writing' },
+  { href: withBase('/about'), label: 'about' },
+];
+
+const current = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="wordmark" href={withBase('/')}>vasu<span class="wordmark__dot">.</span>tyagi</a>
+    <nav aria-label="Main">
+      <ul class="site-nav">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={
+                  current.startsWith(item.href.replace(/\/$/, ''))
+                    ? 'page'
+                    : undefined
+                }
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li><ThemeToggle /></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 3.75rem;
+  }
+
+  .wordmark {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .wordmark:hover {
+    color: var(--text);
+  }
+
+  .wordmark__dot {
+    color: var(--accent);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-nav a {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding-block: var(--space-2);
+  }
+
+  .site-nav a:hover {
+    color: var(--text);
+  }
+
+  .site-nav a[aria-current='page'] {
+    color: var(--accent);
+  }
+</style>

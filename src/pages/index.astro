@@ -1,0 +1,185 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectTeaser from '../components/ProjectTeaser.astro';
+import { SITE, withBase } from '../data/site';
+
+const all = await getCollection('projects');
+const pick = (id: string) => all.find((p) => p.id === id);
+// Homepage selection: the two featured builds plus the smishing capstone.
+const selected = [
+  pick('room-safety-monitor'),
+  pick('doc-intelligence'),
+  pick('smishing-backend'),
+].filter((p) => p !== undefined);
+
+const pad = (n: number) => String(n).padStart(3, '0');
+---
+
+<Base title={SITE.title} description={SITE.description}>
+  <div class="hero">
+    <div class="container hero__inner">
+      <p class="label label--accent">{SITE.descriptor.toLowerCase()}</p>
+      <h1 class="hero__heading">
+        I build production systems and study how they fail<span
+          class="cursor"
+          aria-hidden="true"></span>
+      </h1>
+      <p class="hero__sub">
+        AI applications, machine learning, and security: retrieval pipelines,
+        agents, threat modelling, exploit development, digital forensics. The
+        common thread is systems that hold up under failure and attack.
+      </p>
+    </div>
+  </div>
+
+  <section class="container" aria-labelledby="how-i-work" data-reveal>
+    <div class="section-head">
+      <h2 class="label" id="how-i-work">01 / how i work</h2>
+    </div>
+    <div class="how-grid">
+      <p>
+        I assume things break. Every system I build gets asked the same
+        questions early: how does this fail, who would attack it, and what
+        happens when it is wrong? My RAG app refuses to answer rather than
+        guess. My safety monitor documents exactly what is real and what is
+        substituted.
+      </p>
+      <p>
+        I ship in end-to-end slices, test as I go, and keep a written record
+        of what broke and how it was fixed. Honest documentation is part of
+        the engineering. It is what keeps a system maintainable after the
+        demo is over.
+      </p>
+    </div>
+  </section>
+
+  <section class="container" aria-labelledby="projects-preview">
+    <div class="section-head" data-reveal>
+      <h2 class="label" id="projects-preview">02 / selected projects</h2>
+    </div>
+    <div class="teaser-grid">
+      {
+        selected.map((p, i) => (
+          <ProjectTeaser project={p} index={pad(i + 1)} revealDelay={i * 0.07} />
+        ))
+      }
+    </div>
+    <p class="all-link" data-reveal>
+      <a href={withBase('/projects')}>all projects →</a>
+    </p>
+  </section>
+
+  <section class="container" aria-labelledby="about-snippet" data-reveal>
+    <div class="section-head">
+      <h2 class="label" id="about-snippet">03 / about</h2>
+    </div>
+    <div class="about-snippet">
+      <p>
+        I'm a Master of Cybersecurity graduate from Deakin University,
+        working across AI application development and security: retrieval
+        pipelines and agents on one side, adversarial ML, exploit
+        development, and forensics on the other. Capstone work with Hardhat
+        Enterprises included building the detection modules for a smishing
+        detection backend and serving as the team's lead security reviewer.
+      </p>
+      <p class="all-link">
+        <a href={withBase('/about')}>more about me →</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Faint technical grid, masked so it dissolves toward the edges */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 2.75rem 2.75rem;
+    mask-image: radial-gradient(
+      ellipse 90% 85% at 25% 10%,
+      black,
+      transparent 72%
+    );
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* Soft brass glow, barely there */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 55% 60% at 70% 15%,
+      color-mix(in srgb, var(--accent) 7%, transparent),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    padding-block: var(--section-gap);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .hero__heading {
+    font-size: var(--text-hero);
+    max-width: 18ch;
+  }
+
+  .hero__sub {
+    font-size: var(--text-md);
+    color: var(--text-secondary);
+    max-width: 52ch;
+  }
+
+  section {
+    margin-top: var(--section-gap);
+  }
+
+  .how-grid {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+
+  .how-grid p {
+    color: var(--text-secondary);
+  }
+
+  .teaser-grid {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .all-link {
+    margin-top: var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .about-snippet {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .about-snippet p:first-child {
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+</style>

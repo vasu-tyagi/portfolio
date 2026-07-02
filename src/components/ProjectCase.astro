@@ -1,0 +1,187 @@
+---
+/**
+ * Full "case file" card — used on /projects for featured and team tiers.
+ * Renders only the fields present in the data; never invents.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: string;
+  revealDelay?: number;
+}
+
+const { project, index, revealDelay = 0 } = Astro.props;
+const { title, problem, built, outcome, stack, links, note } = project.data;
+---
+
+<article
+  class="case"
+  id={project.id}
+  data-reveal
+  style={`--reveal-delay: ${revealDelay}s`}
+>
+  <header class="case__head">
+    <span class="case__index" aria-hidden="true">{index}</span>
+    <h3 class="case__title">{title}</h3>
+    {
+      links.repo && (
+        <a class="case__repo" href={links.repo} target="_blank" rel="noopener">
+          repo ↗
+        </a>
+      )
+    }
+  </header>
+
+  <dl class="case__fields">
+    {
+      problem && (
+        <div class="case__field">
+          <dt class="label">problem</dt>
+          <dd>{problem}</dd>
+        </div>
+      )
+    }
+    {
+      built && (
+        <div class="case__field">
+          <dt class="label">built</dt>
+          <dd>{built}</dd>
+        </div>
+      )
+    }
+    {
+      outcome && (
+        <div class="case__field">
+          <dt class="label label--accent">outcome</dt>
+          <dd class="case__outcome">{outcome}</dd>
+        </div>
+      )
+    }
+  </dl>
+
+  {
+    stack.length > 0 && (
+      <ul class="case__stack" aria-label="Tech stack">
+        {stack.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  {note && <p class="case__note">{note}</p>}
+</article>
+
+<style>
+  .case {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    transition: border-color 0.25s ease;
+  }
+
+  .case:hover {
+    border-color: var(--line-strong);
+  }
+
+  .case:hover .case__index {
+    color: var(--accent);
+  }
+
+  .case__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
+  .case__index {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--text-faint);
+    letter-spacing: 0.1em;
+    transition: color 0.25s ease;
+  }
+
+  .case__title {
+    font-size: var(--text-lg);
+    flex: 1;
+  }
+
+  .case__repo {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .case__fields {
+    margin: 0;
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .case__field {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--space-4);
+  }
+
+  .case__field dt {
+    padding-top: 0.3em;
+  }
+
+  .case__field dd {
+    margin: 0;
+    color: var(--text-secondary);
+    max-width: var(--measure);
+  }
+
+  dd.case__outcome {
+    color: var(--text);
+  }
+
+  .case__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+  }
+
+  .case__stack li {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.2rem 0.55rem;
+  }
+
+  .case__note {
+    margin-top: var(--space-6);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    max-width: none;
+  }
+
+  .case__note::before {
+    content: '// ';
+  }
+
+  @media (max-width: 40rem) {
+    .case__field {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+
+    .case__field dt {
+      padding-top: 0;
+    }
+  }
+</style>

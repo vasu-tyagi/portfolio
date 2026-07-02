@@ -1,0 +1,138 @@
+---
+/**
+ * Compact project card for the homepage grid. Links to the full case file
+ * on /projects via anchor.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../data/site';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: string;
+  revealDelay?: number;
+}
+
+const { project, index, revealDelay = 0 } = Astro.props;
+const { title, problem, outcome, stack } = project.data;
+---
+
+<article class="teaser" data-reveal style={`--reveal-delay: ${revealDelay}s`}>
+  <span class="teaser__index" aria-hidden="true">{index}</span>
+  <h3 class="teaser__title">
+    <a href={withBase(`/projects#${project.id}`)}>{title}</a>
+  </h3>
+  {problem && <p class="teaser__problem">{problem}</p>}
+  {outcome && <p class="teaser__outcome">{outcome}</p>}
+  {
+    stack.length > 0 && (
+      <ul class="teaser__stack" aria-label="Tech stack">
+        {stack.slice(0, 4).map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    )
+  }
+  <span class="teaser__arrow" aria-hidden="true">→</span>
+</article>
+
+<style>
+  .teaser {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    padding: var(--space-8) var(--space-6);
+    transition: border-color 0.25s ease, transform 0.25s var(--ease-out);
+  }
+
+  .teaser:hover {
+    border-color: var(--line-strong);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .teaser:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  .teaser__index {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+    color: var(--text-faint);
+  }
+
+  .teaser:hover .teaser__index {
+    color: var(--accent);
+  }
+
+  .teaser__title {
+    font-size: var(--text-md);
+  }
+
+  /* Whole card is clickable via the title link's overlay */
+  .teaser__title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .teaser__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .teaser__problem {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .teaser__outcome {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--accent);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .teaser__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0;
+  }
+
+  .teaser__stack li {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+  }
+
+  .teaser__arrow {
+    position: absolute;
+    top: var(--space-8);
+    right: var(--space-6);
+    font-family: var(--font-mono);
+    color: var(--text-faint);
+    transition: color 0.2s ease, transform 0.2s var(--ease-out);
+  }
+
+  .teaser:hover .teaser__arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+</style>

@@ -1,0 +1,344 @@
+/* ---------------------------------------------------------------------------
+   Design system — "the dossier"
+   Deep slate + warm off-white + muted brass. IBM Plex Sans / Mono.
+   Dark is the default theme; [data-theme="light"] overrides.
+--------------------------------------------------------------------------- */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+
+:root {
+  --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas,
+    monospace;
+
+  /* Fluid type scale (min @ 22.5rem viewport, max @ 80rem) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-md: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-lg: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --text-xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-2xl: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+  --text-hero: clamp(2.5rem, 1.7rem + 3.8vw, 4.25rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --section-gap: clamp(5rem, 4rem + 6vw, 9rem);
+
+  --container: 68rem;
+  --measure: 62ch;
+  --radius: 6px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-duration: 0.55s;
+}
+
+/* Dark (default) */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #10151a;
+  --bg-raised: #151c23;
+  --bg-inset: #0c1015;
+  --text: #e8e4da;
+  --text-secondary: #a3adb6;
+  --text-faint: #707a84;
+  --line: rgb(232 228 218 / 0.13);
+  --line-strong: rgb(232 228 218 / 0.28);
+  --accent: #c9a45c;
+  --accent-hover: #ddbc77;
+  --accent-ink: #10151a; /* text on accent fills */
+  --focus-ring: #ddbc77;
+  --selection: rgb(201 164 92 / 0.28);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --bg-raised: #fbf9f4;
+  --bg-inset: #ece8df;
+  --text: #20262c;
+  --text-secondary: #4d5560;
+  --text-faint: #767f89;
+  --line: rgb(32 38 44 / 0.15);
+  --line-strong: rgb(32 38 44 / 0.32);
+  --accent: #8a651f;
+  --accent-hover: #6d4f16;
+  --accent-ink: #f4f1ea;
+  --focus-ring: #8a651f;
+  --selection: rgb(138 101 31 / 0.22);
+}
+
+/* 2. Base ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.15;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 0.2em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+/* 3. Primitives ------------------------------------------------------------ */
+
+.container {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-4);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  border-radius: var(--radius);
+  transform: translateY(-300%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Mono label — the dossier field marker (e.g. "01 — projects") */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.label--accent {
+  color: var(--accent);
+}
+
+/* Section header: index + rule */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.section-head::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+  align-self: center;
+}
+
+/* Blinking block cursor (hero flourish) — soft fade, never a hard strobe */
+.cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.95em;
+  margin-left: 0.1em;
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+  vertical-align: baseline;
+  transform: translateY(0.12em);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor {
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 0.85;
+    }
+    50% {
+      opacity: 0.2;
+    }
+  }
+}
+
+/* 4. Prose (markdown post bodies) ------------------------------------------ */
+
+.prose {
+  color: var(--text-secondary);
+}
+
+.prose > * + * {
+  margin-top: var(--space-6);
+}
+
+.prose h2,
+.prose h3 {
+  color: var(--text);
+  margin-top: var(--space-12);
+}
+
+.prose h2 {
+  font-size: var(--text-lg);
+}
+
+.prose h3 {
+  font-size: var(--text-md);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4rem;
+  max-width: var(--measure);
+}
+
+.prose li + li {
+  margin-top: var(--space-2);
+}
+
+.prose blockquote {
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent);
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.prose code:not(.astro-code code) {
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.08em 0.35em;
+}
+
+.prose .astro-code {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+/* Shiki dual-theme switching (defaultColor: false) */
+[data-theme='dark'] .astro-code,
+[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+
+[data-theme='light'] .astro-code,
+[data-theme='light'] .astro-code span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+
+.prose img {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* 5. Scroll reveal ----------------------------------------------------------
+   Hidden state only applies when JS is present (html.js) AND motion is
+   allowed — content is never lost without JS or with reduced motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity var(--reveal-duration) var(--ease-out),
+      transform var(--reveal-duration) var(--ease-out);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+
+  html.js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}

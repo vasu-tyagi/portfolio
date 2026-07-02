@@ -1,0 +1,183 @@
+# Projects data. Edit this file to update the site.
+# Fields: id (unique), title, tier (featured | team | in-progress | coursework),
+#         order (sort within tier), problem, built, stack, outcome (optional),
+#         links.repo / links.writeup (optional), note (honesty/context line).
+# Everything here must be real. Omit a field rather than inventing content.
+# Writing rules: plain professional English, no em dashes.
+
+- id: room-safety-monitor
+  title: Room Safety Monitor
+  tier: featured
+  order: 1
+  problem: >-
+    Safety events like falls need to reach an operator within seconds, but
+    running a large vision-language model on every frame of every camera is
+    computationally impossible at scale.
+  built: >-
+    A six-layer cascade. YOLOv8, RTMPose and SlowFast run on every frame, a
+    deterministic event gate escalates roughly 1% of frames to Qwen 2.5 VL,
+    and a LangGraph agent fuses confidence from all sources, applies facility
+    policy rules, and makes the alert-or-dismiss call. Operator feedback
+    writes back to a pgvector knowledge base that improves future VLM
+    prompts. A Next.js dashboard adds a live pipeline view, a per-layer
+    incident inspector, and incident replay against the current pipeline
+    state.
+  stack: [Python, FastAPI, YOLOv8, RTMPose, LangGraph, Qwen 2.5 VL, PostgreSQL, pgvector, Next.js]
+  outcome: >-
+    96% precision and 0.3 s mean time-to-detect on the Le2i dataset; ~10 s
+    fall-to-alert on the production path; 169 backend and 51 frontend tests.
+  links:
+    repo: https://github.com/vasu-tyagi/room-safety-monitor
+
+- id: doc-intelligence
+  title: AI Document Intelligence
+  tier: featured
+  order: 2
+  problem: >-
+    Retrieval-augmented apps routinely answer questions the source document
+    never addresses, presenting hallucination as fact.
+  built: >-
+    PDF question-answering with page citations, where "I couldn't find this
+    in the document" is a deliberate, tested outcome. The refusal decision
+    is a retrieval-score gate: if the top chunk's similarity is below a
+    tuned threshold, the LLM is never called. Dual extraction routes with
+    automatic fallback for complex PDFs, and per-query logging of retrieved
+    chunk ids, similarity, and latency.
+  stack: [Python, FastAPI, LlamaIndex, Gemini, ChromaDB]
+  outcome: >-
+    Refusal behaviour driven by a tuned similarity threshold rather than
+    string-matching the model's output, verified by a test suite.
+  links:
+    repo: https://github.com/vasu-tyagi/doc-intelligence
+
+- id: smishing-backend
+  title: AI Smishing Detection Engine (Backend)
+  tier: team
+  order: 1
+  problem: >-
+    SMS phishing slips past naive keyword filters, and a detection service
+    needs real authentication, user management, and a maintainable backend
+    behind any machine learning.
+  built: >-
+    Five detection modules: adversarial obfuscation and homoglyph detection,
+    PII scrubbing and anonymisation, financial call-to-action sequence
+    detection, confidence-weighted voting, and time-of-attack velocity
+    analytics. Also built the layered service architecture that carries them
+    (signal detectors, aggregator, risk scorer, reporting interface), with
+    tests and an end-to-end verification script, and served as the team's
+    lead security reviewer.
+  stack: [Node.js, Express, MongoDB, Mongoose, JWT, Jest]
+  outcome: >-
+    The backend grew from a single route into a layered, tested service
+    architecture.
+  links:
+    repo: https://github.com/vasu-tyagi/smishing-backend
+  note: >-
+    Final-year capstone with Hardhat Enterprises. Team project; the link is
+    my personal fork. The work described here is my own contribution.
+
+- id: appattack
+  title: AppAttack Toolkit
+  tier: team
+  order: 2
+  problem: >-
+    Security and network testing normally means juggling many separate
+    command-line tools, which is slow and hard to chain into repeatable
+    workflows.
+  built: >-
+    The team built a suite of security and network testing tools behind a
+    single menu-driven interface: a dynamic workflow builder that pipes JSON
+    output between tools, automated mobile app security testing (Android
+    emulator, mitmproxy, MobSF), web footprinting chains, and trend
+    reporting across timestamped scans, with integrations spanning OWASP
+    ZAP, Nikto, Nmap, Snyk, Hashcat, Wireshark and more.
+  stack: [Shell, Python, Nmap, OWASP ZAP, MobSF, mitmproxy]
+  links:
+    repo: https://github.com/vasu-tyagi/AppAttack-automation-tool
+  note: >-
+    Capstone with Hardhat Enterprises. Team project; the link is my personal
+    fork. A write-up of my individual contribution is coming.
+
+- id: ai-automation-agent
+  title: AI Automation Agent
+  tier: in-progress
+  order: 1
+  note: In progress. Details and repository to follow.
+
+- id: adversarial-ml-privacy
+  title: Adversarial ML & Privacy
+  tier: coursework
+  order: 1
+  problem: >-
+    ML intrusion-detection models can be fooled by crafted inputs, and
+    training data can leak private information.
+  built: >-
+    Intrusion-detection classifiers on the NSL-KDD dataset, a mapped
+    taxonomy of adversarial attacks and defences (evasion, poisoning, model
+    inversion), and an evaluation of k-anonymity and differential privacy as
+    mitigations.
+  stack: [Python, scikit-learn]
+  note: Coursework, Deakin SIT719.
+
+- id: exploit-development
+  title: Penetration Testing & Exploit Development
+  tier: coursework
+  order: 2
+  problem: >-
+    Memory-unsafe software can be driven to execute attacker-controlled
+    code.
+  built: >-
+    A custom buffer-overflow exploit taken through to a SYSTEM-level reverse
+    shell in a lab environment, plus defensive Python detection tooling.
+  stack: [Python, Scapy]
+  note: Coursework, Deakin SIT704. Lab environment; result self-reported.
+
+- id: digital-forensics
+  title: Digital Forensics Investigation
+  tier: coursework
+  order: 3
+  problem: >-
+    After an incident, investigators must reconstruct what happened from
+    disk and memory without corrupting the evidence.
+  built: >-
+    A memory-forensics investigation recovering credentials and identifying
+    malware from Windows memory images, following disk acquisition, hashing,
+    and chain-of-custody practice.
+  stack: [Volatility, forensic tooling]
+  note: Coursework, Deakin SIT703. Result self-reported.
+
+- id: ml-research-reproduction
+  title: 'ML: Research Reproduction & Applied Modelling'
+  tier: coursework
+  order: 4
+  problem: >-
+    Published ML results are often hard to reproduce, and imbalanced medical
+    data makes sensitivity hard to achieve.
+  built: >-
+    Reproduced a toxicology paper's drug-induced-autoimmunity results using
+    resampling ensembles over 597 compounds and 196 RDKit descriptors, then
+    designed a higher-sensitivity alternative (stacking ensemble, SMOTEENN
+    resampling, MCC-optimised thresholding). Separately, a Melbourne
+    housing-price predictor with SHAP explanations, deployed as a Streamlit
+    app.
+  stack: [Python, scikit-learn, XGBoost, LightGBM, SHAP, Streamlit]
+  outcome: >-
+    External AUC within a few points of the original paper; sensitivity
+    raised to 70%; housing model R² of 0.925.
+  note: Coursework, Deakin SIT720. Results self-reported.
+
+- id: azure-ai-deployments
+  title: Deployed AI Applications on Azure
+  tier: coursework
+  order: 5
+  problem: >-
+    Models that work in a notebook still have to run as reliable, deployed
+    services.
+  built: >-
+    Three AI applications deployed end to end: a Streamlit classifier served
+    from an Azure ML model on AKS with a health check and prediction-history
+    log, an Azure AI Vision analyser, and an ML pipeline exposed as a REST
+    API. Benchmarked YOLOv8l and DETR object detection across image
+    conditions.
+  stack: [Azure ML, AKS, Streamlit, Python]
+  note: Coursework, Deakin SIT788. Results self-reported.

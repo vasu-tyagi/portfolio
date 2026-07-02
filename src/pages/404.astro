@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, withBase } from '../data/site';
+---
+
+<Base title={`404 · ${SITE.name}`} description="Page not found.">
+  <section class="container not-found">
+    <p class="label label--accent">error 404</p>
+    <h1>No such path<span class="cursor" aria-hidden="true"></span></h1>
+    <p>
+      Nothing lives at this address. Head back to the
+      <a href={withBase('/')}>homepage</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    padding-top: var(--section-gap);
+    display: grid;
+    gap: var(--space-6);
+  }
+</style>

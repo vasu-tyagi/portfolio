@@ -1,0 +1,601 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { SITE, withBase } from '../../data/site';
+import { EXTERNAL_WRITING } from '../../data/external-writing';
+
+const published = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+// Drafts are listed in local dev only, marked clearly.
+const drafts = import.meta.env.DEV
+  ? await getCollection('writing', ({ data }) => data.draft)
+  : [];
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+// List controls appear once the archive is big enough to need them.
+const PAGE_SIZE = 10;
+const showToolbar = published.length > 5;
+const allTags = [...new Set(published.flatMap((p) => p.data.tags))].sort();
+---
+
+<Base
+  title={`Writing · ${SITE.name}`}
+  description="Notes and writeups on engineering, AI systems, and security."
+>
+  <section class="container page-intro">
+    <p class="label label--accent">writing</p>
+    <h1>Notes and writeups</h1>
+    <p class="page-intro__sub">
+      Engineering notes on AI systems, security, and what breaks in between.
+      Subscribe via <a href={withBase('/rss.xml')}>rss</a>.
+    </p>
+  </section>
+
+  <section class="container block" aria-labelledby="posts-head">
+    <div class="section-head" data-reveal>
+      <h2 class="label" id="posts-head">01 / posts</h2>
+    </div>
+
+    {
+      published.length === 0 ? (
+        <div class="empty" data-reveal>
+          <p class="empty__title">Writing coming soon.</p>
+          <p class="empty__body">
+            First posts are in the works. The feed at
+            <a href={withBase('/rss.xml')}>rss.xml</a> is already live if you
+            want to subscribe now.
+          </p>
+        </div>
+      ) : (
+        <div data-reveal>
+          {showToolbar && (
+            <div class="toolbar">
+              <div class="toolbar__row">
+                <label class="toolbar__search">
+                  <span class="toolbar__search-label">search</span>
+                  <input
+                    type="search"
+                    id="post-search"
+                    placeholder="title or description"
+                    autocomplete="off"
+                  />
+                </label>
+                <button
+                  type="button"
+                  id="post-sort"
+                  class="toolbar__button"
+                  aria-pressed="false"
+                >
+                  newest first
+                </button>
+              </div>
+              {allTags.length > 0 && (
+                <div
+                  class="toolbar__tags"
+                  role="group"
+                  aria-label="Filter by tag"
+                >
+                  <button
+                    type="button"
+                    class="tag-chip is-active"
+                    data-tag=""
+                    aria-pressed="true"
+                  >
+                    all
+                  </button>
+                  {allTags.map((tag) => (
+                    <button
+                      type="button"
+                      class="tag-chip"
+                      data-tag={tag}
+                      aria-pressed="false"
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <p class="toolbar__count" id="post-count" aria-live="polite" />
+            </div>
+          )}
+
+          <ul
+            class:list={['post-list', { 'post-list--collapsed': showToolbar }]}
+            id="post-list"
+            style={`--page-size: ${PAGE_SIZE}`}
+          >
+            {published.map((post) => (
+              <li
+                data-search={`${post.data.title} ${post.data.description}`.toLowerCase()}
+                data-date={post.data.date.valueOf()}
+                data-tags={post.data.tags.join(',')}
+              >
+                <a class="post-row" href={withBase(`/writing/${post.id}`)}>
+                  <time class="post-row__date" datetime={iso(post.data.date)}>
+                    {iso(post.data.date)}
+                  </time>
+                  <span class="post-row__text">
+                    <span class="post-row__title">{post.data.title}</span>
+                    <span class="post-row__desc">{post.data.description}</span>
+                  </span>
+                  <span class="post-row__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {showToolbar && (
+            <p class="more-wrap">
+              <button type="button" id="post-more" class="toolbar__button">
+                show more ↓
+              </button>
+              <button
+                type="button"
+                id="post-less"
+                class="toolbar__button"
+                hidden
+              >
+                show less ↑
+              </button>
+            </p>
+          )}
+          <p class="no-match" id="post-nomatch" hidden>
+            No posts match. Clear the search to see everything.
+          </p>
+        </div>
+      )
+    }
+
+    {
+      drafts.length > 0 && (
+        <div class="drafts">
+          <p class="drafts__note">drafts, visible in local dev only</p>
+          <ul class="post-list">
+            {drafts.map((post) => (
+              <li>
+                <a class="post-row" href={withBase(`/writing/${post.id}`)}>
+                  <time class="post-row__date" datetime={iso(post.data.date)}>
+                    {iso(post.data.date)}
+                  </time>
+                  <span class="post-row__text">
+                    <span class="post-row__title">
+                      {post.data.title}
+                      <span class="draft-tag">draft</span>
+                    </span>
+                    <span class="post-row__desc">{post.data.description}</span>
+                  </span>
+                  <span class="post-row__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </section>
+
+  <section class="container block" aria-labelledby="elsewhere-head">
+    <div class="section-head" data-reveal>
+      <h2 class="label" id="elsewhere-head">02 / elsewhere</h2>
+    </div>
+    {
+      EXTERNAL_WRITING.length === 0 ? (
+        <div class="empty" data-reveal>
+          <p class="empty__title">External writing coming soon.</p>
+          <p class="empty__body">
+            Links to writeups published elsewhere will collect here.
+          </p>
+        </div>
+      ) : (
+        <ul class="post-list">
+          {EXTERNAL_WRITING.map((item) => (
+            <li>
+              <a
+                class="post-row"
+                href={item.url}
+                target="_blank"
+                rel="noopener"
+              >
+                <span class="post-row__date">{item.source}</span>
+                <span class="post-row__text">
+                  <span class="post-row__title">{item.title}</span>
+                </span>
+                <span class="post-row__arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</Base>
+
+<script>
+  // List controls: search, tag filter, sort, and batched "show more".
+  // All posts are in the HTML; this only toggles visibility, so the full
+  // list remains crawlable and works without JavaScript.
+  const list = document.getElementById('post-list');
+  const search = document.getElementById('post-search') as HTMLInputElement | null;
+
+  if (list && search) {
+    const PAGE_SIZE = Number(list.style.getPropertyValue('--page-size')) || 10;
+    const rows = Array.from(list.querySelectorAll<HTMLLIElement>('li'));
+    const sortButton = document.getElementById('post-sort');
+    const moreButton = document.getElementById('post-more');
+    const lessButton = document.getElementById('post-less');
+    const count = document.getElementById('post-count');
+    const noMatch = document.getElementById('post-nomatch');
+    const tagChips = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('.tag-chip')
+    );
+
+    let cap = PAGE_SIZE;
+    let query = '';
+    let activeTag = '';
+    let oldestFirst = false;
+
+    // JS is running: take over from the CSS-only collapse.
+    list.classList.remove('post-list--collapsed');
+
+    const apply = () => {
+      const matches = rows.filter((row) => {
+        const text = row.dataset.search ?? '';
+        const tags = (row.dataset.tags ?? '').split(',');
+        return (
+          (!query || text.includes(query)) &&
+          (!activeTag || tags.includes(activeTag))
+        );
+      });
+
+      const filtering = query !== '' || activeTag !== '';
+      const shown = filtering ? matches : matches.slice(0, cap);
+      rows.forEach((row) => {
+        row.hidden = !shown.includes(row);
+      });
+
+      if (moreButton) {
+        const remaining = matches.length - shown.length;
+        moreButton.hidden = filtering || remaining <= 0;
+        if (remaining > 0) {
+          moreButton.textContent = `show ${Math.min(remaining, PAGE_SIZE)} more ↓`;
+        }
+      }
+      if (lessButton) {
+        lessButton.hidden = filtering || cap <= PAGE_SIZE;
+      }
+      if (count) {
+        count.textContent = filtering
+          ? `${matches.length} of ${rows.length} posts match`
+          : `showing ${shown.length} of ${rows.length} posts`;
+      }
+      if (noMatch) noMatch.hidden = matches.length > 0;
+    };
+
+    search.addEventListener('input', () => {
+      query = search.value.trim().toLowerCase();
+      apply();
+    });
+
+    sortButton?.addEventListener('click', () => {
+      oldestFirst = !oldestFirst;
+      sortButton.textContent = oldestFirst ? 'oldest first' : 'newest first';
+      sortButton.setAttribute('aria-pressed', String(oldestFirst));
+      rows.sort((a, b) => {
+        const diff = Number(a.dataset.date) - Number(b.dataset.date);
+        return oldestFirst ? diff : -diff;
+      });
+      rows.forEach((row) => list.appendChild(row));
+      apply();
+    });
+
+    moreButton?.addEventListener('click', () => {
+      cap += PAGE_SIZE;
+      apply();
+    });
+
+    lessButton?.addEventListener('click', () => {
+      cap = PAGE_SIZE;
+      apply();
+      // Collapsing can leave the viewport far below the list; jump back up.
+      list.scrollIntoView({ block: 'start' });
+      search.focus({ preventScroll: true });
+    });
+
+    tagChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeTag = chip.dataset.tag ?? '';
+        tagChips.forEach((c) => {
+          const active = c === chip;
+          c.classList.toggle('is-active', active);
+          c.setAttribute('aria-pressed', String(active));
+        });
+        apply();
+      });
+    });
+
+    apply();
+  }
+</script>
+
+<style>
+  .page-intro {
+    padding-top: var(--space-16);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .page-intro h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .page-intro__sub {
+    color: var(--text-secondary);
+    font-size: var(--text-md);
+    max-width: 52ch;
+  }
+
+  .block {
+    margin-top: var(--section-gap);
+  }
+
+  .empty {
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    padding: var(--space-8);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .empty__title {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .empty__title::before {
+    content: '// ';
+    color: var(--text-faint);
+  }
+
+  .empty__body {
+    color: var(--text-faint);
+    font-size: var(--text-sm);
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+
+  .toolbar__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .toolbar__search {
+    flex: 1;
+    min-width: min(100%, 16rem);
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: var(--space-2);
+  }
+
+  .toolbar__search-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .toolbar__search input {
+    flex: 1;
+    background: none;
+    border: 0;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    padding: 0;
+  }
+
+  .toolbar__search input:focus {
+    outline: none;
+  }
+
+  .toolbar__search:focus-within {
+    border-bottom-color: var(--accent);
+  }
+
+  .toolbar__search input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .toolbar__button {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.35rem 0.7rem;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .toolbar__button:hover {
+    color: var(--accent);
+    border-color: var(--line-strong);
+  }
+
+  .toolbar__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .tag-chip {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.2rem 0.55rem;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tag-chip:hover {
+    color: var(--accent);
+  }
+
+  .tag-chip.is-active {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  .toolbar__count {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  /* Post list */
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Before JS takes over, cap the visible rows so the page never flashes
+     the full archive. No-JS visitors (html lacks .js) see everything. */
+  :global(html.js) .post-list--collapsed li:nth-child(n + 11) {
+    display: none;
+  }
+
+  .post-list li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .post-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-2);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .post-row__date {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    flex-shrink: 0;
+    min-width: 6.5rem;
+  }
+
+  .post-row__text {
+    flex: 1;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .post-row__title {
+    font-weight: 520;
+    color: var(--text);
+    transition: color 0.15s ease;
+  }
+
+  .post-row:hover .post-row__title {
+    color: var(--accent);
+  }
+
+  .post-row__desc {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    max-width: var(--measure);
+  }
+
+  .post-row__arrow {
+    font-family: var(--font-mono);
+    color: var(--text-faint);
+    transition: color 0.2s ease, transform 0.2s var(--ease-out);
+  }
+
+  .post-row:hover .post-row__arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .more-wrap {
+    margin-top: var(--space-6);
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .no-match {
+    margin-top: var(--space-6);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--text-faint);
+  }
+
+  .no-match::before {
+    content: '// ';
+  }
+
+  .drafts {
+    margin-top: var(--space-8);
+  }
+
+  .drafts__note {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    margin-bottom: var(--space-4);
+  }
+
+  .drafts__note::before {
+    content: '// ';
+  }
+
+  .draft-tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: 4px;
+    padding: 0.05rem 0.4rem;
+    margin-left: var(--space-2);
+    vertical-align: middle;
+  }
+
+  @media (max-width: 40rem) {
+    .post-row {
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .post-row__text {
+      width: 100%;
+      order: 2;
+    }
+
+    .post-row__arrow {
+      order: 3;
+    }
+  }
+</style>

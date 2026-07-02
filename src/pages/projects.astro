@@ -1,0 +1,293 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCase from '../components/ProjectCase.astro';
+import { SITE } from '../data/site';
+
+const all = await getCollection('projects');
+const byTier = (tier: string) =>
+  all
+    .filter((p) => p.data.tier === tier)
+    .sort((a, b) => a.data.order - b.data.order);
+
+const featured = byTier('featured');
+const team = byTier('team');
+const inProgress = byTier('in-progress');
+const coursework = byTier('coursework');
+
+const pad = (n: number) => String(n).padStart(3, '0');
+---
+
+<Base
+  title={`Projects · ${SITE.name}`}
+  description="Production builds, team capstones, and coursework across AI applications, machine learning, and security."
+>
+  <section class="container page-intro">
+    <p class="label label--accent">projects</p>
+    <h1>Built, shipped, documented.</h1>
+    <p class="page-intro__sub">
+      Every entry here is real work: the problem it addresses, what was
+      built, and what came of it. Team projects and coursework are marked as
+      exactly that.
+    </p>
+  </section>
+
+  <section class="container tier" aria-labelledby="tier-featured">
+    <div class="section-head">
+      <h2 class="label" id="tier-featured">01 / featured builds</h2>
+    </div>
+    <div class="tier__stack">
+      {
+        featured.map((p, i) => (
+          <ProjectCase project={p} index={pad(i + 1)} revealDelay={i * 0.06} />
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container tier" aria-labelledby="tier-team">
+    <div class="section-head">
+      <h2 class="label" id="tier-team">02 / team &amp; capstone</h2>
+    </div>
+    <div class="tier__stack">
+      {
+        team.map((p, i) => (
+          <ProjectCase
+            project={p}
+            index={pad(featured.length + i + 1)}
+            revealDelay={i * 0.06}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container tier" aria-labelledby="tier-progress">
+    <div class="section-head">
+      <h2 class="label" id="tier-progress">03 / in progress</h2>
+    </div>
+    <div class="tier__stack">
+      {
+        inProgress.map((p) => (
+          <article class="wip" id={p.id} data-reveal>
+            <h3 class="wip__title">{p.data.title}</h3>
+            {p.data.note && <p class="wip__note">{p.data.note}</p>}
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container tier" aria-labelledby="tier-coursework">
+    <div class="section-head">
+      <h2 class="label" id="tier-coursework">
+        04 / coursework, deakin university
+      </h2>
+    </div>
+    <p class="tier__preface" data-reveal>
+      Graduate coursework across security and machine learning. Outcomes are
+      self-reported assessment results.
+    </p>
+    <div class="course-list">
+      {
+        coursework.map((p, i) => (
+          <details class="course" id={p.id} data-reveal style={`--reveal-delay: ${i * 0.04}s`}>
+            <summary>
+              <span class="course__marker" aria-hidden="true" />
+              <h3 class="course__title">{p.data.title}</h3>
+              {p.data.note && <span class="course__unit">{p.data.note}</span>}
+            </summary>
+            <div class="course__body">
+              {p.data.problem && (
+                <p>
+                  <span class="label">problem</span>
+                  {p.data.problem}
+                </p>
+              )}
+              {p.data.built && (
+                <p>
+                  <span class="label">built</span>
+                  {p.data.built}
+                </p>
+              )}
+              {p.data.outcome && (
+                <p>
+                  <span class="label label--accent">outcome</span>
+                  {p.data.outcome}
+                </p>
+              )}
+              {p.data.stack.length > 0 && (
+                <ul class="course__stack" aria-label="Tech stack">
+                  {p.data.stack.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-intro {
+    padding-top: var(--space-16);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .page-intro h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .page-intro__sub {
+    color: var(--text-secondary);
+    font-size: var(--text-md);
+    max-width: 52ch;
+  }
+
+  .tier {
+    margin-top: var(--section-gap);
+  }
+
+  .tier__stack {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .tier__preface {
+    color: var(--text-secondary);
+    margin-bottom: var(--space-8);
+  }
+
+  /* In progress — honest, dashed, no link */
+  .wip {
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    padding: var(--space-8);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .wip__title {
+    font-size: var(--text-md);
+    color: var(--text-secondary);
+  }
+
+  .wip__note {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+  }
+
+  .wip__note::before {
+    content: '// ';
+  }
+
+  /* Coursework — expandable rows */
+  .course-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .course {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .course summary {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-2);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .course summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .course summary:hover .course__title {
+    color: var(--accent);
+  }
+
+  .course__marker {
+    font-family: var(--font-mono);
+    color: var(--text-faint);
+    flex-shrink: 0;
+  }
+
+  .course__marker::before {
+    content: '+';
+  }
+
+  .course[open] .course__marker::before {
+    content: '−';
+    color: var(--accent);
+  }
+
+  .course__title {
+    font-size: var(--text-base);
+    font-weight: 500;
+    flex: 1;
+    transition: color 0.15s ease;
+  }
+
+  .course__unit {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .course__body {
+    display: grid;
+    gap: var(--space-4);
+    padding: 0 var(--space-2) var(--space-8) 2.1rem;
+  }
+
+  .course__body p {
+    color: var(--text-secondary);
+    max-width: var(--measure);
+  }
+
+  .course__body .label {
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+
+  .course__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+  }
+
+  .course__stack li {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+  }
+
+  @media (max-width: 40rem) {
+    .course summary {
+      flex-wrap: wrap;
+    }
+
+    .course__unit {
+      width: 100%;
+      padding-left: 2.1rem;
+      white-space: normal;
+    }
+
+    .course__body {
+      padding-left: var(--space-2);
+    }
+  }
+</style>

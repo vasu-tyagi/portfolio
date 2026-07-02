@@ -1,0 +1,272 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+
+const focus = [
+  {
+    label: 'ai systems',
+    items: [
+      'RAG pipelines with honest refusal behaviour',
+      'Agents and LLM integration (LangGraph)',
+      'Vision pipelines and VLM escalation',
+      'Evaluation on public datasets',
+    ],
+  },
+  {
+    label: 'security',
+    items: [
+      'Adversarial ML and privacy defences',
+      'Threat modelling and security review',
+      'Exploit development (lab environments)',
+      'Digital forensics and IAM',
+    ],
+  },
+  {
+    label: 'engineering',
+    items: [
+      'Production backends (FastAPI, Node.js)',
+      'Postgres, pgvector, vector search',
+      'Testing as part of the build, not after',
+      'Documentation that admits limitations',
+    ],
+  },
+];
+
+const contacts = [
+  { label: 'email', value: SITE.email, href: `mailto:${SITE.email}` },
+  {
+    label: 'github',
+    value: 'github.com/vasu-tyagi',
+    href: SITE.github,
+    external: true,
+  },
+  {
+    label: 'linkedin',
+    value: 'linkedin.com/in/vasu-tyagi-ai',
+    href: SITE.linkedin,
+    external: true,
+  },
+];
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  url: new URL(import.meta.env.BASE_URL, Astro.site).href,
+  email: `mailto:${SITE.email}`,
+  sameAs: [SITE.github, SITE.linkedin],
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Deakin University',
+  },
+});
+---
+
+<Base title={`About · ${SITE.name}`} description={SITE.descriptor}>
+  <script type="application/ld+json" set:html={jsonLd} is:inline />
+
+  <section class="container page-intro">
+    <p class="label label--accent">about</p>
+    <h1>{SITE.name}</h1>
+    <p class="page-intro__sub">{SITE.descriptor}.</p>
+  </section>
+
+  <section class="container block" aria-labelledby="background-head">
+    <div class="section-head" data-reveal>
+      <h2 class="label" id="background-head">01 / background</h2>
+    </div>
+    <div class="background" data-reveal>
+      <p>
+        I'm a Master of Cybersecurity graduate from Deakin University
+        (completed 2026), working across AI application development and
+        security. I build production systems and think hard about how they
+        fail and how they're attacked.
+      </p>
+      <p>
+        On the AI side that means retrieval pipelines, agents, and LLM
+        integration taken all the way to deployed, tested systems. On the
+        security side it means adversarial machine learning, threat
+        modelling, exploit development, digital forensics, and identity and
+        access management.
+      </p>
+      <p>
+        Through capstone work with Hardhat Enterprises I built the detection
+        modules for a smishing detection backend and served as the team's
+        lead security reviewer, and worked on a team building a security and
+        network testing toolkit.
+      </p>
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="focus-head">
+    <div class="section-head" data-reveal>
+      <h2 class="label" id="focus-head">02 / focus areas</h2>
+    </div>
+    <div class="focus-grid">
+      {
+        focus.map((col, i) => (
+          <div
+            class="focus-col"
+            data-reveal
+            style={`--reveal-delay: ${i * 0.07}s`}
+          >
+            <h3 class="label label--accent">{col.label}</h3>
+            <ul>
+              {col.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="education-head">
+    <div class="section-head" data-reveal>
+      <h2 class="label" id="education-head">03 / education</h2>
+    </div>
+    <p class="education" data-reveal>{SITE.degree}</p>
+  </section>
+
+  <section class="container block" aria-labelledby="contact-head">
+    <div class="section-head" data-reveal>
+      <h2 class="label" id="contact-head">04 / contact</h2>
+    </div>
+    <ul class="contact-list">
+      {
+        contacts.map((c, i) => (
+          <li data-reveal style={`--reveal-delay: ${i * 0.05}s`}>
+            <a
+              class="contact-row"
+              href={c.href}
+              target={c.external ? '_blank' : undefined}
+              rel={c.external ? 'me noopener' : undefined}
+            >
+              <span class="contact-row__label">{c.label}</span>
+              <span class="contact-row__value">{c.value}</span>
+              <span class="contact-row__arrow" aria-hidden="true">
+                {c.external ? '↗' : '→'}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .page-intro {
+    padding-top: var(--space-16);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .page-intro h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .page-intro__sub {
+    color: var(--text-secondary);
+    font-size: var(--text-md);
+    max-width: 52ch;
+  }
+
+  .block {
+    margin-top: var(--section-gap);
+  }
+
+  .background {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .background p {
+    color: var(--text-secondary);
+  }
+
+  .focus-grid {
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+
+  .focus-col h3 {
+    margin-bottom: var(--space-4);
+  }
+
+  .focus-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .focus-col li {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    padding-left: var(--space-4);
+    position: relative;
+  }
+
+  .focus-col li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .education {
+    color: var(--text-secondary);
+  }
+
+  .contact-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    max-width: 36rem;
+  }
+
+  .contact-list li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-2);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .contact-row__label {
+    color: var(--text-faint);
+    min-width: 5.5rem;
+  }
+
+  .contact-row__value {
+    color: var(--text);
+    flex: 1;
+    transition: color 0.15s ease;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-row:hover .contact-row__value {
+    color: var(--accent);
+  }
+
+  .contact-row__arrow {
+    color: var(--text-faint);
+    transition: color 0.2s ease, transform 0.2s var(--ease-out);
+  }
+
+  .contact-row:hover .contact-row__arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+</style>
