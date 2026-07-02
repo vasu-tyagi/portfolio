@@ -10,6 +10,8 @@ export const SITE = {
   email: 'vasutyagi13@gmail.com',
   github: 'https://github.com/vasu-tyagi',
   linkedin: 'https://www.linkedin.com/in/vasu-tyagi-ai',
+  // Placeholder: set the real channel URL to show YouTube links site-wide.
+  youtube: '',
   degree: 'Master of Cybersecurity, Deakin University (completed 2026)',
   descriptor:
     'Master of Cybersecurity graduate; engineer working across AI and security',

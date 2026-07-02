@@ -46,6 +46,16 @@ const contacts = [
     href: SITE.linkedin,
     external: true,
   },
+  ...(SITE.youtube
+    ? [
+        {
+          label: 'youtube',
+          value: SITE.youtube.replace(/^https?:\/\/(www\.)?/, ''),
+          href: SITE.youtube,
+          external: true,
+        },
+      ]
+    : []),
 ];
 
 const jsonLd = JSON.stringify({
@@ -54,7 +64,7 @@ const jsonLd = JSON.stringify({
   name: SITE.name,
   url: new URL(import.meta.env.BASE_URL, Astro.site).href,
   email: `mailto:${SITE.email}`,
-  sameAs: [SITE.github, SITE.linkedin],
+  sameAs: [SITE.github, SITE.linkedin, ...(SITE.youtube ? [SITE.youtube] : [])],
   alumniOf: {
     '@type': 'CollegeOrUniversity',
     name: 'Deakin University',

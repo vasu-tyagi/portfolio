@@ -13,6 +13,15 @@ const year = new Date().getFullYear();
       <li>
         <a href={SITE.linkedin} rel="me noopener" target="_blank">linkedin</a>
       </li>
+      {
+        SITE.youtube && (
+          <li>
+            <a href={SITE.youtube} rel="me noopener" target="_blank">
+              youtube
+            </a>
+          </li>
+        )
+      }
       <li><a href={`mailto:${SITE.email}`}>email</a></li>
     </ul>
     <p class="footer-meta">© {year} {SITE.name}</p>
