@@ -53,7 +53,7 @@ Name, email, and profile links live in `src/data/site.ts`.
 
 ## Deploy
 
-Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds the
+Pushing to `main` triggers `.github/workflows/static.yml`, which builds the
 site and publishes it to GitHub Pages. One-time repository setup: in the
 GitHub repo settings under Pages, set the source to "GitHub Actions".
 
