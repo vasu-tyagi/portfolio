@@ -50,9 +50,12 @@ const current = Astro.url.pathname.replace(/\/$/, '');
 
   .site-header__inner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    height: 3.75rem;
+    column-gap: var(--space-4);
+    min-height: 3.75rem;
+    padding-block: var(--space-2);
   }
 
   .wordmark {
@@ -74,8 +77,9 @@ const current = Astro.url.pathname.replace(/\/$/, '');
 
   .site-nav {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: clamp(1rem, 3vw, 2rem);
+    gap: clamp(0.75rem, 3vw, 2rem);
     list-style: none;
     margin: 0;
     padding: 0;

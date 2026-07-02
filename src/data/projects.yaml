@@ -130,7 +130,7 @@
     A custom buffer-overflow exploit taken through to a SYSTEM-level reverse
     shell in a lab environment, plus defensive Python detection tooling.
   stack: [Python, Scapy]
-  note: Coursework, Deakin SIT704. Lab environment; result self-reported.
+  note: Coursework, Deakin SIT704. Lab environment.
 
 - id: digital-forensics
   title: Digital Forensics Investigation
@@ -144,7 +144,7 @@
     malware from Windows memory images, following disk acquisition, hashing,
     and chain-of-custody practice.
   stack: [Volatility, forensic tooling]
-  note: Coursework, Deakin SIT703. Result self-reported.
+  note: Coursework, Deakin SIT703.
 
 - id: ml-research-reproduction
   title: 'ML: Research Reproduction & Applied Modelling'
@@ -164,7 +164,7 @@
   outcome: >-
     External AUC within a few points of the original paper; sensitivity
     raised to 70%; housing model R² of 0.925.
-  note: Coursework, Deakin SIT720. Results self-reported.
+  note: Coursework, Deakin SIT720.
 
 - id: azure-ai-deployments
   title: Deployed AI Applications on Azure
@@ -180,4 +180,4 @@
     API. Benchmarked YOLOv8l and DETR object detection across image
     conditions.
   stack: [Azure ML, AKS, Streamlit, Python]
-  note: Coursework, Deakin SIT788. Results self-reported.
+  note: Coursework, Deakin SIT788.

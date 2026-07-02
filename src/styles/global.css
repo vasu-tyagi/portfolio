@@ -121,6 +121,7 @@ h4 {
   font-weight: 560;
   letter-spacing: -0.015em;
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 p {
